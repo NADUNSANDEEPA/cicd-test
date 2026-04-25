@@ -1,25 +1,41 @@
-import logo from './logo.svg';
-import './App.css';
+import { useState, useEffect } from "react";
+import axios from "axios";
+import FeedbackForm from "./components/FeedbackForm";
+import FeedbackList from "./components/FeedbackList";
+import "./App.css";
 
-function App() {
+export default function App() {
+  const [feedbacks, setFeedbacks] = useState([]);
+
+  const fetchFeedbacks = async () => {
+    try {
+      const res = await axios.get("http://localhost:5000/api/feedback");
+      setFeedbacks(res.data);
+    } catch (error) {
+      console.error("Error fetching feedbacks:", error);
+    }
+  };
+
+  useEffect(() => {
+    fetchFeedbacks();
+  }, []);
+
   return (
-    <div className="App">
-      <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>
-          Edit <code>src/App.js</code> and save to reload.
-        </p>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Learn React
-        </a>
-      </header>
+    <div className="app-container">
+      <h1 className="title">Customer Feedback System</h1>
+
+      <div className="content">
+        <div className="form-section">
+          <FeedbackForm onSubmit={fetchFeedbacks} />
+        </div>
+
+        <div className="list-section">
+          <FeedbackList
+            feedbacks={feedbacks}
+            onDelete={fetchFeedbacks}
+          />
+        </div>
+      </div>
     </div>
   );
 }
-
-export default App;
